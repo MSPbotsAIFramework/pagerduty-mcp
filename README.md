@@ -100,7 +100,7 @@ uses only the headers it carried.
 | Post-incident reviews | `pagerduty_incident_reviews_list`, `pagerduty_incident_reviews_get`, `pagerduty_incident_reviews_create` |
 | Reference data | `pagerduty_services_list`, `pagerduty_users_list` |
 
-15 tools in total.
+17 tools in total. Use `pagerduty_users_get` or `pagerduty_services_get` for exact ID lookups.
 
 Behaviour notes:
 

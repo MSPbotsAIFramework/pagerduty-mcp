@@ -45,7 +45,7 @@ def test_tools_list_with_api_key_only_is_200(client):
     h = {**HEADERS, API_KEY_HEADER: "probe-placeholder"}
     r = client.post("/mcp", json=LIST, headers=h)
     assert r.status_code == 200
-    assert len(r.json()["result"]["tools"]) == 15
+    assert len(r.json()["result"]["tools"]) == 17
 
 
 def test_header_names_are_case_insensitive(client):

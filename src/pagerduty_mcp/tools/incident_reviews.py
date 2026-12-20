@@ -39,7 +39,7 @@ def _slim_action_item(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def register(mcp: FastMCP, settings: Settings) -> None:
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incident_reviews", "tags": ["pagerduty", "incident_reviews"]},
         name="pagerduty_incident_reviews_list",
         description="List post-incident reviews, optionally filtered by incident.",
         annotations=READ,
@@ -61,7 +61,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incident_reviews", "tags": ["pagerduty", "incident_reviews"]},
         name="pagerduty_incident_reviews_get",
         description="Get one post-incident review by id. Set include_action_items to also return its action items.",
         annotations=READ,
@@ -82,7 +82,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incident_reviews", "tags": ["pagerduty", "incident_reviews"]},
         name="pagerduty_incident_reviews_create",
         description=("Open a post-incident review for a resolved incident. Requires X-PagerDuty-From-Email."),
         annotations=CREATE,

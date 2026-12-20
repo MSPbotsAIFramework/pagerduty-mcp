@@ -45,7 +45,7 @@ def _slim_oncall(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def register(mcp: FastMCP, settings: Settings) -> None:
-    @mcp.tool(
+    @mcp.tool(meta={"category": "schedules", "tags": ["pagerduty", "schedules"]},
         name="pagerduty_schedules_list",
         description="List on-call schedules on the account. Read-only -- there is no write tool for this resource.",
         annotations=READ,
@@ -61,7 +61,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "schedules", "tags": ["pagerduty", "schedules"]},
         name="pagerduty_schedules_get",
         description="Get one on-call schedule by id: its time zone, layers, and rotation.",
         annotations=READ,
@@ -75,7 +75,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "schedules", "tags": ["pagerduty", "schedules"]},
         name="pagerduty_oncalls_list",
         description="Find who is on call now, or in a given time window. Filter by schedule or escalation policy.",
         annotations=READ,

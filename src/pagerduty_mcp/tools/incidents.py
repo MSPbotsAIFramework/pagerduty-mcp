@@ -43,7 +43,7 @@ def _slim_note(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def register(mcp: FastMCP, settings: Settings) -> None:
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incidents", "tags": ["pagerduty", "incidents"]},
         name="pagerduty_incidents_list",
         description="List incidents, optionally filtered by status, service, or time window. Paginated.",
         annotations=READ,
@@ -79,7 +79,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incidents", "tags": ["pagerduty", "incidents"]},
         name="pagerduty_incidents_get",
         description="Get one incident by id. Set include_notes to also return its timeline notes.",
         annotations=READ,
@@ -98,7 +98,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incidents", "tags": ["pagerduty", "incidents"]},
         name="pagerduty_incidents_create",
         description=(
             "Trigger a new incident on a service.\n\nRequires X-PagerDuty-From-Email identifying who is acting."
@@ -140,7 +140,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run_write(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incidents", "tags": ["pagerduty", "incidents"]},
         name="pagerduty_incidents_update",
         description=(
             "Acknowledge, resolve, escalate, or reassign an incident.\n\n"
@@ -174,7 +174,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run_write(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "incidents", "tags": ["pagerduty", "incidents"]},
         name="pagerduty_incidents_add_note",
         description="Add a note to an incident's timeline. Requires X-PagerDuty-From-Email.",
         annotations=CREATE,

@@ -267,3 +267,15 @@ async def test_incident_reviews_create_then_get_with_action_items(respx_mock, ca
     )
     fetched = await call("pagerduty_incident_reviews_get", review_id="IR1", include_action_items=True)
     assert fetched["action_items"] == [{"id": "A1", "summary": "Add alert", "status": "open"}]
+
+
+@pytest.mark.parametrize("kind", ["service", "user"])
+async def test_lookup(respx_mock, call, kind):
+    route = respx_mock.get(f"{API}/{kind}s/P123").respond(
+        json={kind: {"id": "P123", "name": "example", "private": "omit"}}
+    )
+    async def get(value):
+        return await call(f"pagerduty_{kind}s_get", **{f"{kind}_id": value})
+    assert "invalid_argument" in str(await get("../x"))
+    assert await get("P123") == {"id": "P123", "name": "example"}
+    assert route.call_count == 1

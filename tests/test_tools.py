@@ -19,6 +19,8 @@ EXPECTED_TOOLS = {
     "pagerduty_incident_reviews_list",
     "pagerduty_incident_reviews_get",
     "pagerduty_incident_reviews_create",
+    "pagerduty_services_get",
+    "pagerduty_users_get",
     "pagerduty_services_list",
     "pagerduty_users_list",
 }
@@ -34,7 +36,7 @@ async def test_tool_count_and_names_match_design(mcp):
     # Design's change-list enumerates 5+2+3+3+2=15 tools but states "Total tool count: 14" (an
     # arithmetic slip in the design doc, corrected here: see docs/tickets/PRD-21237.md Self-test).
     # Still well under the SOP's 20-tool ceiling either way.
-    assert len(tools) == 15
+    assert len(tools) == 17
 
 
 async def test_every_tool_name_has_the_vendor_prefix(mcp):

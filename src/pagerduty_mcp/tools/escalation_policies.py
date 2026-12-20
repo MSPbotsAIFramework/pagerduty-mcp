@@ -35,7 +35,7 @@ def _slim_policy(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def register(mcp: FastMCP, settings: Settings) -> None:
-    @mcp.tool(
+    @mcp.tool(meta={"category": "escalation_policies", "tags": ["pagerduty", "escalation_policies"]},
         name="pagerduty_escalation_policies_list",
         description="List escalation policies on the account. Read-only -- there is no write tool for this resource.",
         annotations=READ,
@@ -51,7 +51,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
 
         return await run(settings, handler)
 
-    @mcp.tool(
+    @mcp.tool(meta={"category": "escalation_policies", "tags": ["pagerduty", "escalation_policies"]},
         name="pagerduty_escalation_policies_get",
         description="Get one escalation policy by id, including its escalation rules and targets.",
         annotations=READ,
