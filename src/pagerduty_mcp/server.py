@@ -54,8 +54,8 @@ def create_mcp(settings: Settings, check_grant=None) -> EnvelopeFastMCP:
     return mcp
 
 
-def create_app(settings: Settings) -> Starlette:
-    mcp = create_mcp(settings)
+def create_app(settings: Settings, check_grant=None) -> Starlette:
+    mcp = create_mcp(settings, check_grant=check_grant)
     mcp_app = mcp.streamable_http_app()
 
     async def health(_: Request) -> JSONResponse:

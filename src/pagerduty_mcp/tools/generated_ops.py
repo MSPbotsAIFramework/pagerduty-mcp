@@ -1587,7 +1587,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_list_change_events',
   'method': 'GET',
   'path': '/change_events',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'List Change Events. List all of the existing Change Events. Scoped OAuth requires: `change_events.read`',
   'params': [{'py': 'limit',
               'wire': 'limit',
@@ -1670,7 +1670,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_change_event',
   'method': 'GET',
   'path': '/change_events/{id}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get a Change Event. Get details about an existing Change Event. Scoped OAuth requires: `change_events.read`',
   'params': [{'py': 'id',
               'wire': 'id',
@@ -1978,7 +1978,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_orchestration',
   'method': 'GET',
   'path': '/event_orchestrations/{id}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get an Orchestration. Get a Global Event Orchestration. Global Event Orchestrations allow you define a set of Global Rules '
              "and Router Rules, so that when you ingest events using the Orchestration's Routing Key your events will have actions applied "
              "via the Global Rules & then routed to the correct Service by the Router Rules, based on the event's content. For more "
@@ -3442,7 +3442,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_list_incidents',
   'method': 'GET',
   'path': '/incidents',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'List incidents. List existing incidents. An incident represents a problem or an issue that needs to be addressed and '
              'resolved. For more information see the [API Concepts Document](../../api-reference/a47605517c19a-api-concepts#incidents) '
              'Scoped OAuth requires: `incidents.read`',
@@ -3669,7 +3669,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_incident',
   'method': 'GET',
   'path': '/incidents/{id}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get an incident. Show detailed information about an incident. Accepts either an incident id, or an incident number. An '
              'incident represents a problem or an issue that needs to be addressed and resolved. For more information see the [API '
              'Concepts Document](../../api-reference/a47605517c19a-api-concepts#incidents) Scoped OAuth requires: `incidents.read`',
@@ -4242,7 +4242,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_outlier_incident',
   'method': 'GET',
   'path': '/incidents/{id}/outlier_incident',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get Outlier Incident. Gets Outlier Incident information for a given Incident on its Service. For more information see the '
              '[API Concepts Document](../../api-reference/a47605517c19a-api-concepts#outlier-incident) Scoped OAuth requires: '
              '`incidents.read`',
@@ -4316,7 +4316,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_list_incident_related_change_events',
   'method': 'GET',
   'path': '/incidents/{id}/related_change_events',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'List related Change Events for an Incident. List related Change Events for an Incident, as well as the reason these changes '
              'are correlated with the incident. Change events represent service changes such as deploys, build completion, and '
              'configuration changes, providing information that is critical during incident triage or hypercare. For more information on '
@@ -4344,7 +4344,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_related_incidents',
   'method': 'GET',
   'path': '/incidents/{id}/related_incidents',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get Related Incidents. Returns the 20 most recent Related Incidents that are impacting other Responders and Services. Note: '
              'This feature is currently available as part of the Event Intelligence package or Digital Operations plan only. For more '
              'information see the [API Concepts Document](../../api-reference/a47605517c19a-api-concepts#related_incidents) Scoped OAuth '
@@ -6134,7 +6134,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_list_rulesets',
   'method': 'GET',
   'path': '/rulesets',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'List Rulesets. List all Rulesets <!-- theme: warning --> > ### End-of-life > Rulesets and Event Rules will end-of-life soon. '
              'We highly recommend that you [migrate to Event '
              'Orchestration](https://support.pagerduty.com/docs/migrate-to-event-orchestration) as soon as possible so you can take '
@@ -6183,7 +6183,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_ruleset',
   'method': 'GET',
   'path': '/rulesets/{id}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get a Ruleset. Get a Ruleset. <!-- theme: warning --> > ### End-of-life > Rulesets and Event Rules will end-of-life soon. We '
              'highly recommend that you [migrate to Event '
              'Orchestration](https://support.pagerduty.com/docs/migrate-to-event-orchestration) as soon as possible so you can take '
@@ -7142,7 +7142,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_list_service_change_events',
   'method': 'GET',
   'path': '/services/{id}/change_events',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'List Change Events for a service. List all of the existing Change Events for a service. Scoped OAuth requires: '
              '`services.read`',
   'params': [{'py': 'id',
