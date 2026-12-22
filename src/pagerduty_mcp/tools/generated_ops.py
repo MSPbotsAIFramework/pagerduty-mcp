@@ -2179,7 +2179,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_orch_path_global',
   'method': 'GET',
   'path': '/event_orchestrations/{id}/global',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get the Global Orchestration for an Event Orchestration. Get the Global Orchestration for an Event Orchestration. Global '
              'Orchestration Rules allows you to create a set of Event Rules. These rules evaluate against all Events sent to an Event '
              'Orchestration. When a matching rule is found, it can modify and enhance the event and can route the event to another set of '
@@ -4781,7 +4781,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_incident_scribe_transcripts',
   'method': 'GET',
   'path': '/incidents/{id}/scribe_transcripts',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get Scribe transcripts for an incident. Get download links for the Scribe transcripts of the specified incident. Only '
              'Scribes that have completed are returned; a Scribe that is still in progress does not appear in the response. Each entry '
              'contains a presigned `download_url` for a single transcript format, selected with the `format` query parameter (`enhanced` '
@@ -10746,7 +10746,7 @@ OPS = [{'name': 'pagerduty_create_entity_type_by_id_change_tags',
  {'name': 'pagerduty_get_schedule_v3',
   'method': 'GET',
   'path': '/v3/schedules/{id}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Get a schedule. <!-- theme: info --> > **Important note:** Shift-based schedules use the V3 API and are not compatible with '
              'V2 automations. **To create automations for Shift-Based Schedules, you need to:** > > 1. **Update your automations** to use '
              'the V3 API for all new shift-based schedules > 2. **Keep the V2 endpoint** for your existing schedules > > An upgrade tool '
