@@ -10,7 +10,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from .. import _json
-from ..api import ApiError, PagerDutyClient
+from ..api import UNKNOWN_OUTCOME, ApiError, PagerDutyClient
 from ..config import API_KEY_HEADER, FROM_EMAIL_HEADER, Settings
 from ..credentials import current
 
@@ -68,7 +68,7 @@ class ToolInputError(ValueError):
 Handler = Callable[[PagerDutyClient], Awaitable[Any]]
 
 
-async def run(settings: Settings, handler: Handler) -> str:
+async def run(settings: Settings, handler: Handler, *, write: bool = False) -> str:
     """Execute ``handler`` with a client bound to this request's credentials. Always returns a
     string: the JSON result, or an error envelope. Never raises -- AC12 requires every failure to
     come back as the structured envelope, not an exception or a raw 500.
@@ -85,6 +85,8 @@ async def run(settings: Settings, handler: Handler) -> str:
         return _json.error("invalid_argument", str(exc))
     except Exception:  # noqa: BLE001 - tools must never raise
         log.exception("unexpected error in tool handler")
+        if write:  # the request may have gone out before the handler failed
+            return _json.error("upstream_error", f"Unexpected error after calling PagerDuty. {UNKNOWN_OUTCOME}", False)
         return _json.error("upstream_error", "Unexpected error while calling PagerDuty.", True)
     return result if isinstance(result, str) else _json.dump(result)
 
@@ -105,4 +107,4 @@ async def run_write(settings: Settings, handler: Handler) -> str:
         return _json.error(
             "not_configured", f"This is a write call; send {FROM_EMAIL_HEADER} identifying who is acting."
         )
-    return await run(settings, handler)
+    return await run(settings, handler, write=True)

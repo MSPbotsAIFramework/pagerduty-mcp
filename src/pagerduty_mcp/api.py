@@ -33,6 +33,9 @@ RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_BACKOFF = 20.0
 USER_AGENT = "mspbots-pagerduty-mcp/1.0"
 ACCEPT = "application/vnd.pagerduty+json;version=2"
+UNKNOWN_OUTCOME = (
+    "Result unknown: the change may already have been carried out. Check in PagerDuty before sending it again."
+)
 
 
 @dataclass
@@ -44,6 +47,11 @@ class ApiError(Exception):
 
     def __str__(self) -> str:
         return self.message
+
+    @property
+    def refused(self) -> bool:
+        """True when PagerDuty answered with a definite refusal (4xx other than 408)."""
+        return self.status is not None and 400 <= self.status < 500 and self.status != 408
 
     @property
     def status_code(self) -> int:
@@ -150,8 +158,14 @@ class PagerDutyClient:
                     attempt += 1
                     await asyncio.sleep(min(2.0**attempt, MAX_BACKOFF))
                     continue
+                if not retry:
+                    raise ApiError("upstream_error", f"PagerDuty did not respond in time. {UNKNOWN_OUTCOME}", False) from exc
                 raise ApiError("upstream_error", "PagerDuty did not respond in time.", True) from exc
             except httpx.HTTPError as exc:
+                if not retry:
+                    raise ApiError(
+                        "upstream_error", f"Could not reach PagerDuty: {type(exc).__name__}. {UNKNOWN_OUTCOME}", False
+                    ) from exc
                 raise ApiError("upstream_error", f"Could not reach PagerDuty: {type(exc).__name__}.", True) from exc
 
             if retry and response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
@@ -171,21 +185,39 @@ class PagerDutyClient:
         json_body: Any = None,
         headers: dict[str, str] | None = None,
         side_effect: bool = False,
+        read_only: bool = False,
         **_unused: Any,
     ) -> Any:
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
         extra: dict[str, Any] = {"headers": headers} if headers else {}
-        if method != "GET" or side_effect:  # spec-generated writes are never retried: a retry could double-apply
+        if (method != "GET" and not read_only) or side_effect:  # spec-generated writes are never retried: a retry could double-apply
             extra["retry"] = False
         response = await self._send(method, path, params=clean, json=json_body, **extra)
-        if response.status_code >= 400:
-            raise _status_to_error(response.status_code, error_detail(response))
-        if response.status_code == 204 or not response.content:
+        write = "retry" in extra  # a change: sent once, outcome must be reported as known or unknown
+        status = response.status_code
+        if status >= 400:
+            err = _status_to_error(status, error_detail(response))
+            if write and status == 429:
+                err.message = "PagerDuty rate limit reached. Not carried out; wait a moment and it can be sent again."
+            if write and not err.refused and status != 429:
+                err = ApiError("upstream_error", f"PagerDuty returned {status}. {UNKNOWN_OUTCOME}", False, status)
+            raise err
+        if 300 <= status < 400:  # redirects are never followed; a read gets a plain error, a change is unknown
+            msg = f"PagerDuty answered with a redirect ({status}) that was not followed."
+            raise ApiError("upstream_error", f"{msg} {UNKNOWN_OUTCOME}" if write else msg, False, status)
+        if status == 204:
+            return None
+        if not response.content.strip():
+            if write:
+                raise ApiError("upstream_error", f"PagerDuty returned an empty answer. {UNKNOWN_OUTCOME}", False, status)
             return None
         try:
             return response.json()
         except ValueError as exc:
-            raise ApiError("upstream_error", "PagerDuty returned a response that is not JSON.", True) from exc
+            msg = "PagerDuty returned a response that is not JSON."
+            if write:
+                raise ApiError("upstream_error", f"{msg} {UNKNOWN_OUTCOME}", False, status) from exc
+            raise ApiError("upstream_error", msg, True, status) from exc
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return await self.request("GET", path, params=params)
