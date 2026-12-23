@@ -45,6 +45,11 @@ class ApiError(Exception):
     def __str__(self) -> str:
         return self.message
 
+    @property
+    def status_code(self) -> int:
+        """HTTP status (0 when there was no response); read by the generated tools' error mapping."""
+        return self.status or 0
+
 
 def _status_to_error(status: int, detail: str) -> ApiError:
     if status in (401, 403):
@@ -134,14 +139,14 @@ class PagerDutyClient:
     async def __aexit__(self, *exc: object) -> None:
         await self._http.aclose()
 
-    async def _send(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+    async def _send(self, method: str, path: str, *, retry: bool = True, **kwargs: Any) -> httpx.Response:
         """Send with retries on 429/5xx/timeouts, honouring Retry-After and the per-call budget."""
         attempt = 0
         while True:
             try:
                 response = await self._http.request(method, path, **kwargs)
             except httpx.TimeoutException as exc:
-                if attempt < self._settings.max_retries and time.monotonic() + 1 < self._deadline:
+                if retry and attempt < self._settings.max_retries and time.monotonic() + 1 < self._deadline:
                     attempt += 1
                     await asyncio.sleep(min(2.0**attempt, MAX_BACKOFF))
                     continue
@@ -149,7 +154,7 @@ class PagerDutyClient:
             except httpx.HTTPError as exc:
                 raise ApiError("upstream_error", f"Could not reach PagerDuty: {type(exc).__name__}.", True) from exc
 
-            if response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
+            if retry and response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
                 wait = _retry_after(response, attempt + 1)
                 if time.monotonic() + wait < self._deadline:
                     attempt += 1
@@ -158,10 +163,21 @@ class PagerDutyClient:
             return response
 
     async def request(
-        self, method: str, path: str, *, params: dict[str, Any] | None = None, json_body: Any = None
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, Any] | None = None,
+        json_body: Any = None,
+        headers: dict[str, str] | None = None,
+        side_effect: bool = False,
+        **_unused: Any,
     ) -> Any:
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
-        response = await self._send(method, path, params=clean, json=json_body)
+        extra: dict[str, Any] = {"headers": headers} if headers else {}
+        if method != "GET" or side_effect:  # spec-generated writes are never retried: a retry could double-apply
+            extra["retry"] = False
+        response = await self._send(method, path, params=clean, json=json_body, **extra)
         if response.status_code >= 400:
             raise _status_to_error(response.status_code, error_detail(response))
         if response.status_code == 204 or not response.content:
@@ -179,6 +195,17 @@ class PagerDutyClient:
 
     async def put(self, path: str, json_body: Any, params: dict[str, Any] | None = None) -> Any:
         return await self.request("PUT", path, json_body=json_body, params=params)
+
+
+class PerCallClient:
+    """Client handed to the spec-generated tools: opens (and closes) one PagerDutyClient per request."""
+
+    def __init__(self, creds: Credentials, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
+        self._creds, self._settings, self._transport = creds, settings, transport
+
+    async def request(self, method: str, path: str, **kwargs: Any) -> Any:
+        async with PagerDutyClient(self._creds, self._settings, transport=self._transport) as client:
+            return await client.request(method, path, **kwargs)
 
 
 def _param(value: Any) -> Any:

@@ -27,7 +27,7 @@ INSTRUCTIONS = (
 )
 
 
-def create_mcp(settings: Settings) -> EnvelopeFastMCP:
+def create_mcp(settings: Settings, check_grant=None) -> EnvelopeFastMCP:
     mcp = EnvelopeFastMCP(
         name="pagerduty-mcp",
         instructions=INSTRUCTIONS,
@@ -39,11 +39,23 @@ def create_mcp(settings: Settings) -> EnvelopeFastMCP:
     )
     for module in (incidents, escalation_policies, schedules, incident_reviews, lookups):
         module.register(mcp, settings)
+
+    from .api import PerCallClient
+    from .credentials import current
+    from .tools import generated
+
+    def client_factory():
+        creds = current()
+        if creds is None or not creds.api_key:
+            return None
+        return PerCallClient(creds, settings)
+
+    generated.register(mcp, client_factory, check_grant=check_grant)
     return mcp
 
 
-def create_app(settings: Settings) -> Starlette:
-    mcp = create_mcp(settings)
+def create_app(settings: Settings, check_grant=None) -> Starlette:
+    mcp = create_mcp(settings, check_grant=check_grant)
     mcp_app = mcp.streamable_http_app()
 
     async def health(_: Request) -> JSONResponse:
