@@ -32,6 +32,9 @@ async def _tools(mcp):
 
 async def test_tool_count_and_names_match_design(mcp):
     tools = await _tools(mcp)
+    from pagerduty_mcp.tools.generated_ops import OPS
+
+    assert not (set(tools) & {o["name"] for o in OPS}), "generated tools must be default-off"
     assert set(tools) == EXPECTED_TOOLS
     # Design's change-list enumerates 5+2+3+3+2=15 tools but states "Total tool count: 14" (an
     # arithmetic slip in the design doc, corrected here: see docs/tickets/PRD-21237.md Self-test).

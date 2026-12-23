@@ -279,3 +279,23 @@ async def test_lookup(respx_mock, call, kind):
     assert "invalid_argument" in str(await get("../x"))
     assert await get("P123") == {"id": "P123", "name": "example"}
     assert route.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_write_handler_crash_after_send_is_unknown_and_not_retryable(monkeypatch):
+    import json as _j
+    from pagerduty_mcp.tools import _common
+    from pagerduty_mcp import credentials
+    from pagerduty_mcp.config import Settings
+
+    class C:
+        api_key = "k"
+        from_email = "a@b.c"
+
+    monkeypatch.setattr(_common, "current", lambda: C())
+
+    async def handler(client):
+        raise AttributeError("boom")
+
+    out = _j.loads(await _common.run_write(Settings(), handler))
+    assert out["error"]["retryable"] is False and "may already" in out["error"]["message"]
